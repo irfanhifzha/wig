@@ -1,0 +1,10 @@
+node_modules/
+
+# Read-only exports created by `checkpoint show`
+.checkpoints/
+
+# AI suggestions (never committed)
+.ai/
+
+# Generated PDFs from `checkpoint export`
+exports/
