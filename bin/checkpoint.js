@@ -21,13 +21,14 @@ const HELP = [
   'write-in-git checkpoints',
   '',
   'Usage:',
-  '  npm run save "<label>"              commit a checkpoint (notes from log.md)',
+  '  npm run save "<label>"              commit a checkpoint (notes from LOG.md)',
   '  npm run new <slug> ["Title"]        scaffold projects/<slug>/',
   '  npm run list [slug]                 checkpoint history',
   '  npm run show <id>                   export a checkpoint to .checkpoints/<id>/',
   '  npm run diff <id>                   word + text diff since a checkpoint',
   '  npm run restore <id> <file>         bring one file back from a checkpoint',
   '  npm run stats                       word-count progress over time',
+  '  npm run about                       refresh ABOUT-PROJECTS.md project index',
   '  npm run export <slug> [-- --out f]  print projects/<slug>/final/ to PDF',
   '',
   'AI (optional, OpenAI-compatible endpoint):',
@@ -37,7 +38,7 @@ const HELP = [
   '',
   'The full CLI form works too: node bin/checkpoint.js <command> [args].',
   'Checkpoint ids are the numbers shown by "npm run list" (1, 2, 3, …).',
-  'Describe what you are changing under "## Pending" in log.md before saving.',
+  'Describe what you are changing under "## Pending" in LOG.md before saving.',
   'AI: set AI_API_KEY, optionally AI_BASE_URL and AI_MODEL (OPENAI_API_KEY works too).',
   'PDF: needs Chrome, Edge, or Chromium; set CHROME_PATH if it is not found.',
 ].join('\n');
@@ -95,12 +96,16 @@ function ensureSetup(root) {
     fs.writeFileSync(ignorePath, `${prefix}# checkpoint scratch space\n${missing.join('\n')}\n`);
   }
 
-  const logPath = path.join(root, 'log.md');
+  const logPath = path.join(root, 'LOG.md');
   if (!fs.existsSync(logPath)) fs.writeFileSync(logPath, log.PREAMBLE);
+
+  const aboutPath = path.join(root, projects.ABOUT_FILE);
+  if (!fs.existsSync(aboutPath)) fs.writeFileSync(aboutPath, projects.ABOUT_PREAMBLE);
+  projects.updateAboutProjects(root);
 }
 
 function snapshotFiles(root) {
-  return ['checkpoints.json', 'CHECKPOINTS.md', 'log.md', '.gitignore'].map((relative) => {
+  return ['checkpoints.json', 'CHECKPOINTS.md', 'LOG.md', 'ABOUT-PROJECTS.md', '.gitignore'].map((relative) => {
     const full = path.join(root, relative);
     return { relative, text: fs.existsSync(full) ? fs.readFileSync(full, 'utf8') : null };
   });
@@ -218,7 +223,7 @@ function cmdNew(args) {
   ensureSetup(root);
 
   console.log(`${green('✓')} Created projects/${slug}/ (${title})`);
-  console.log(dim('  Next: write, add notes under "## Pending" in log.md, then save a checkpoint.'));
+  console.log(dim('  Next: write, add notes under "## Pending" in LOG.md, then save a checkpoint.'));
 }
 
 function cmdSave(args) {
@@ -278,7 +283,7 @@ function cmdSave(args) {
   console.log(`${green('✓')} Checkpoint #${id} saved ${dim(`(${hash})`)} — ${label}`);
   console.log(`  ${num(totalWords)} words (${signed(wordDelta)}) · ${changedFiles} file${changedFiles === 1 ? '' : 's'} changed`);
   if (!notes) {
-    console.log(dim('  Tip: describe what you changed under "## Pending" in log.md before saving.'));
+    console.log(dim('  Tip: describe what you changed under "## Pending" in LOG.md before saving.'));
   }
 }
 
@@ -473,7 +478,7 @@ async function cmdAiLabel(args) {
 
   console.log(`${bold('Suggested label:')} ${suggestion.label}`);
   if (suggestion.notes) console.log(`${bold('Notes:')} ${suggestion.notes}`);
-  console.log(dim('Saved to .ai/label.md — copy the notes into "## Pending" in log.md, then save.'));
+  console.log(dim('Saved to .ai/label.md — copy the notes into "## Pending" in LOG.md, then save.'));
   printUsage(result);
 }
 
@@ -610,6 +615,12 @@ async function main() {
         break;
       case 'restore':
         cmdRestore(args);
+        break;
+      case 'about':
+      case 'about-projects':
+      case 'projects':
+        projects.updateAboutProjects(git.root());
+        console.log(`${green('✓')} Updated ${projects.ABOUT_FILE}`);
         break;
       case 'stats':
         cmdStats();

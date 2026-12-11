@@ -5,9 +5,9 @@ plain git — plus a tiny zero-dependency CLI that adds labels, intent notes,
 word counts, safe snapshots of old drafts, optional AI assistance, and PDF
 export for finished work.
 
-No database, no server, no lock-in: `checkpoints.json`, `log.md`, and
-`CHECKPOINTS.md` are the only extra files, and they are all committed with the
-draft they describe.
+No database, no server, no lock-in: `checkpoints.json`, `LOG.md`,
+`CHECKPOINTS.md`, and `ABOUT-PROJECTS.md` are the only extra files, and they
+are all committed with the draft they describe.
 
 Every CLI command has a short npm script, so `npm run save "rough first section"`
 replaces the full `node bin/checkpoint.js save "rough first section"`.
@@ -54,14 +54,14 @@ history belongs to the template, not to a writer.
 npm run new my-essay "My Essay"
 
 # write in projects/my-essay/drafts/main.md, then describe the change in
-# log.md under "## Pending"
+# LOG.md under "## Pending"
 
 npm run save "rough first section"
 ```
 
 ## How a checkpoint works
 
-1. You write what you are about to change under `## Pending` in `log.md`.
+1. You write what you are about to change under `## Pending` in `LOG.md`.
 2. `save` commits all current changes as `checkpoint: [n] label`, putting those
    notes in the commit body and in the checkpoint record.
 3. It records per-file word counts in `checkpoints.json`, moves the notes into
@@ -87,12 +87,13 @@ The same commands work directly as `node bin/checkpoint.js <command>`.
 | --- | --- |
 | `npm run help` | Print the CLI usage summary. |
 | `npm run new <slug> ["Title"]` | Scaffold `projects/<slug>/` from `templates/project/`. |
-| `npm run save "<label>"` | Commit a checkpoint; uses notes from `log.md`. |
+| `npm run save "<label>"` | Commit a checkpoint; uses notes from `LOG.md`. |
 | `npm run list [slug]` | Table of checkpoints, optionally filtered to one project. |
 | `npm run show <id>` | Export that checkpoint's markdown to `.checkpoints/<id>/` without touching your working tree. |
 | `npm run diff <id>` | Word-count changes plus the git text diff since a checkpoint. |
 | `npm run restore <id> <file>` | Copy one file from a checkpoint back into your working tree. |
 | `npm run stats` | Word-count progress across all checkpoints. |
+| `npm run about` | Refresh the project index in `ABOUT-PROJECTS.md`. |
 | `npm run export <slug> [-- --out <file>]` | Print every file in `projects/<slug>/final/` to a PDF. |
 | `npm run ai` | List the AI subcommands. |
 | `npm run ai:label` | Suggest a checkpoint label and Pending notes from the current diff. |
@@ -127,7 +128,8 @@ bin/checkpoint.js
 package.json     # npm scripts for every command
 checkpoints.json # append-only checkpoint record
 CHECKPOINTS.md   # generated timeline (nice on GitHub)
-log.md           # Pending: next change · History: what each checkpoint changed
+LOG.md           # Pending: next change · History: what each checkpoint changed
+ABOUT-PROJECTS.md # project index and cross-project guide
 .ai/             # AI suggestions (gitignored)
 exports/         # generated PDFs (gitignored)
 ```
@@ -173,7 +175,7 @@ text never inflates your word counts or shows up in diffs until you choose to
 use it.
 
 `npm run ai:label` reads the current diff plus Pending notes and writes a
-suggested label and notes to `.ai/label.md`; copy them into `log.md` before
+suggested label and notes to `.ai/label.md`; copy them into `LOG.md` before
 saving.
 
 ## Word counts
