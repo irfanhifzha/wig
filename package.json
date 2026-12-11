@@ -1,6 +1,6 @@
 {
   "name": "write-in-git",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "A git-native writing repo where every commit is a readable checkpoint.",
   "type": "module",
@@ -8,7 +8,20 @@
     "checkpoint": "bin/checkpoint.js"
   },
   "scripts": {
-    "checkpoint": "node bin/checkpoint.js"
+    "checkpoint": "node bin/checkpoint.js",
+    "help": "node bin/checkpoint.js help",
+    "new": "node bin/checkpoint.js new",
+    "save": "node bin/checkpoint.js save",
+    "list": "node bin/checkpoint.js list",
+    "show": "node bin/checkpoint.js show",
+    "diff": "node bin/checkpoint.js diff",
+    "restore": "node bin/checkpoint.js restore",
+    "stats": "node bin/checkpoint.js stats",
+    "export": "node bin/checkpoint.js export",
+    "ai": "node bin/checkpoint.js ai",
+    "ai:label": "node bin/checkpoint.js ai label",
+    "ai:review": "node bin/checkpoint.js ai review",
+    "ai:draft": "node bin/checkpoint.js ai draft"
   },
   "engines": {
     "node": ">=18"

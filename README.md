@@ -1,4 +1,4 @@
-# Writing checkpoints
+# Write-In-Git (WIG)
 
 A writing repo where every commit is a readable checkpoint. Plain Markdown and
 plain git — plus a tiny zero-dependency CLI that adds labels, intent notes,
@@ -9,10 +9,17 @@ No database, no server, no lock-in: `checkpoints.json`, `log.md`, and
 `CHECKPOINTS.md` are the only extra files, and they are all committed with the
 draft they describe.
 
+Every CLI command has a short npm script, so `npm run save "rough first section"`
+replaces the full `node bin/checkpoint.js save "rough first section"`.
+
 ## Start your own writing repo
 
 This repository is a **template**. Use a fresh copy for your actual writing, so
 your checkpoint history starts empty.
+
+> **Developing this template?** Use ordinary commit messages for code and docs —
+> `feat(...)`, `fix(...)`, `refactor(...)`, `docs(...)` — not `checkpoint: [n]`.
+> Checkpoint messages are for writing history.
 
 **Recommended: download it.** On GitHub, choose *Code → Download ZIP*, extract
 the folder, and write there. You get all the files with no template history or
@@ -23,15 +30,19 @@ remote attached.
 ```bash
 git clone <this-repo-url> my-writing
 cd my-writing
-rm -rf .git          # PowerShell: Remove-Item -Recurse -Force .git
+
+# Delete the template history — choose the line for your shell:
+rmdir /s /q .git                  # Windows (CMD)
+Remove-Item -Recurse -Force .git  # Windows (PowerShell)
+rm -rf .git                       # macOS / Linux
+
 git init
-node bin/checkpoint.js new my-first-project "My First Project"
-node bin/checkpoint.js save "start my writing repo"
+npm run save "start my writing repo"
 ```
 
 Deleting `.git` is what makes it *your* repo. If you keep the cloned history,
-your checkpoints pile on top of the template's commits, and `checkpoint list`
-and `checkpoint stats` will show the template's own history too.
+your checkpoints pile on top of the template's commits, and `npm run list` and
+`npm run stats` will show the template's own history too.
 
 **Clone normally only to develop this template.** If you are changing the CLI,
 templates, or docs in this repository, keep `.git` and commit as usual — that
@@ -40,12 +51,12 @@ history belongs to the template, not to a writer.
 ## Quick start (in your fresh copy)
 
 ```bash
-node bin/checkpoint.js new my-essay "My Essay"
+npm run new my-essay "My Essay"
 
 # write in projects/my-essay/drafts/main.md, then describe the change in
 # log.md under "## Pending"
 
-node bin/checkpoint.js save "rough first section"
+npm run save "rough first section"
 ```
 
 ## How a checkpoint works
@@ -59,23 +70,40 @@ node bin/checkpoint.js save "rough first section"
 
 ## Commands
 
-Run them with `node bin/checkpoint.js <command>`, or `npm run checkpoint -- <command>`.
+Every command has an npm script, so `node bin/checkpoint.js save "..."` shortens
+to `npm run save "..."`. Arguments pass straight through; put `--` before any
+`--flag` so npm does not read it as its own option:
 
-| Command | What it does |
+```bash
+npm run save "rough first section"
+npm run list my-essay
+npm run export my-essay -- --out dist/my-essay.pdf
+npm run ai:draft my-essay "A short essay about rivers" -- --words 600
+```
+
+The same commands work directly as `node bin/checkpoint.js <command>`.
+
+| npm script | What it does |
 | --- | --- |
-| `new <slug> ["Title"]` | Scaffold `projects/<slug>/` from `templates/project/`. |
-| `save "<label>"` | Commit a checkpoint; uses notes from `log.md`. |
-| `list [slug]` | Table of checkpoints, optionally filtered to one project. |
-| `show <id>` | Export that checkpoint's markdown to `.checkpoints/<id>/` without touching your working tree. |
-| `diff <id>` | Word-count changes plus the git text diff since a checkpoint. |
-| `restore <id> <file>` | Copy one file from a checkpoint back into your working tree. |
-| `stats` | Word-count progress across all checkpoints. |
-| `export <slug> [--out <file>]` | Print every file in `projects/<slug>/final/` to a PDF. |
-| `ai label` | Suggest a checkpoint label and Pending notes from the current diff. |
-| `ai review <file>` | Write an editorial review to `.ai/review/`. |
-| `ai draft <slug> "<premise>" [--words N]` | Write a draft to `.ai/draft/`. |
+| `npm run help` | Print the CLI usage summary. |
+| `npm run new <slug> ["Title"]` | Scaffold `projects/<slug>/` from `templates/project/`. |
+| `npm run save "<label>"` | Commit a checkpoint; uses notes from `log.md`. |
+| `npm run list [slug]` | Table of checkpoints, optionally filtered to one project. |
+| `npm run show <id>` | Export that checkpoint's markdown to `.checkpoints/<id>/` without touching your working tree. |
+| `npm run diff <id>` | Word-count changes plus the git text diff since a checkpoint. |
+| `npm run restore <id> <file>` | Copy one file from a checkpoint back into your working tree. |
+| `npm run stats` | Word-count progress across all checkpoints. |
+| `npm run export <slug> [-- --out <file>]` | Print every file in `projects/<slug>/final/` to a PDF. |
+| `npm run ai` | List the AI subcommands. |
+| `npm run ai:label` | Suggest a checkpoint label and Pending notes from the current diff. |
+| `npm run ai:review <file>` | Write an editorial review to `.ai/review/`. |
+| `npm run ai:draft <slug> "<premise>" [-- --words N]` | Write a draft to `.ai/draft/`. |
 
-Checkpoint ids are the `#1`, `#2`, … numbers in `list` and `stats`.
+`npm run checkpoint ...` is a general passthrough to the CLI if you need a
+subcommand that has no npm script of its own.
+
+Checkpoint ids are the `#1`, `#2`, … numbers shown by `npm run list` and
+`npm run stats`.
 
 ### `show` vs `restore`
 
@@ -96,6 +124,7 @@ projects/<slug>/
 templates/       # scaffold files used by `new`
 lib/             # CLI helpers, Markdown renderer, PDF and AI clients
 bin/checkpoint.js
+package.json     # npm scripts for every command
 checkpoints.json # append-only checkpoint record
 CHECKPOINTS.md   # generated timeline (nice on GitHub)
 log.md           # Pending: next change · History: what each checkpoint changed
@@ -115,8 +144,8 @@ A4 pages with print-friendly serif typography and starts each source file on a
 new page.
 
 ```bash
-node bin/checkpoint.js export my-essay
-node bin/checkpoint.js export my-essay --out dist/my-essay.pdf
+npm run export my-essay
+npm run export my-essay -- --out dist/my-essay.pdf
 ```
 
 ## AI assistance (optional)
@@ -132,9 +161,9 @@ variables:
 | `AI_MODEL` | `gpt-4o-mini` | Default model; override per command with `--model`. |
 
 ```bash
-node bin/checkpoint.js ai review projects/my-essay/drafts/main.md
-node bin/checkpoint.js ai draft my-essay "A short essay about rivers" --words 600
-node bin/checkpoint.js ai label
+npm run ai:review projects/my-essay/drafts/main.md
+npm run ai:draft my-essay "A short essay about rivers" -- --words 600
+npm run ai:label
 ```
 
 **Safety model:** AI output is written only under `.ai/` (gitignored) and is
@@ -143,8 +172,9 @@ never applied automatically. Read it, edit it, copy what you want into
 text never inflates your word counts or shows up in diffs until you choose to
 use it.
 
-`ai label` reads the current diff plus Pending notes and writes a suggested
-label and notes to `.ai/label.md`; copy them into `log.md` before saving.
+`npm run ai:label` reads the current diff plus Pending notes and writes a
+suggested label and notes to `.ai/label.md`; copy them into `log.md` before
+saving.
 
 ## Word counts
 
