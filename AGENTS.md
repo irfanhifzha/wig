@@ -94,6 +94,7 @@ exports/         # generated PDFs (gitignored)
 | `node bin/checkpoint.js diff <id>` | Word changes + text diff since a checkpoint. |
 | `node bin/checkpoint.js restore <id> <file>` | Bring one file back from a checkpoint. |
 | `node bin/checkpoint.js about` | Refresh the project index in `ABOUT-PROJECTS.md`. |
+| `node bin/checkpoint.js update` | Check or apply updates from the WIG template remote. |
 
 ## If the user asks for new writing
 

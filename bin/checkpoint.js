@@ -8,6 +8,7 @@ import * as git from '../lib/git.js';
 import * as log from '../lib/log.js';
 import * as projects from '../lib/projects.js';
 import * as store from '../lib/store.js';
+import * as update from '../lib/update.js';
 import { exportProjectPdf } from '../lib/pdf.js';
 import {
   bold, dim, green, red, yellow, num, signed, slugify, table, today, truncate,
@@ -28,6 +29,7 @@ const HELP = [
   '  npm run diff <id>                   word + text diff since a checkpoint',
   '  npm run restore <id> <file>         bring one file back from a checkpoint',
   '  npm run stats                       word-count progress over time',
+  '  npm run update                      check or apply WIG template updates',
   '  npm run about                       refresh ABOUT-PROJECTS.md project index',
   '  npm run export <slug> [-- --out f]  print projects/<slug>/final/ to PDF',
   '',
@@ -389,6 +391,42 @@ function cmdRestore(args) {
   console.log(dim('  Review it, then save a new checkpoint if you want to keep it.'));
 }
 
+function cmdUpdate(args) {
+  const { flags } = parseFlags(args, { values: ['remote'] });
+  const root = git.root();
+  const remoteOverride = flags.remote;
+  const apply = flags.apply === true || flags.yes === true;
+  const noBackup = flags['no-backup'] === true;
+
+  const info = update.checkUpdate(root, remoteOverride);
+
+  console.log(bold('WIG update check'));
+  console.log(`  Remote: ${info.remote}`);
+  console.log(`  Current: ${info.localVersion || '?'} (${info.localHash.slice(0, 12)})`);
+  console.log(`  Latest:  ${info.remoteVersion || '?'} (${info.remoteHash.slice(0, 12)})`);
+
+  if (info.upToDate) {
+    console.log(green('  Local is up to date or ahead of the remote.'));
+    return;
+  }
+
+  console.log(yellow(`  ${info.changed.length} system file${info.changed.length === 1 ? '' : 's'} would change.`));
+  for (const file of info.changed) console.log(dim(`    ${file}`));
+
+  if (!apply) {
+    console.log('');
+    console.log(dim('Run `npm run update -- --apply` to apply this update.'));
+    console.log(dim('Use `--no-backup` to skip creating a backup branch.'));
+    return;
+  }
+
+  const result = update.applyUpdate(root, { remote: info.remote, noBackup });
+  console.log('');
+  console.log(`${green('✓')} Updated WIG system files.`);
+  if (result.backup) console.log(dim(`  Backup branch: ${result.backup}`));
+  console.log(dim('  Review with `git diff --cached`, then commit normally.'));
+}
+
 function cmdStats() {
   const root = git.root();
   const entries = store.load(root);
@@ -621,6 +659,9 @@ async function main() {
       case 'projects':
         projects.updateAboutProjects(git.root());
         console.log(`${green('✓')} Updated ${projects.ABOUT_FILE}`);
+        break;
+      case 'update':
+        cmdUpdate(args);
         break;
       case 'stats':
         cmdStats();

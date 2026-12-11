@@ -94,6 +94,7 @@ The same commands work directly as `node bin/checkpoint.js <command>`.
 | `npm run restore <id> <file>` | Copy one file from a checkpoint back into your working tree. |
 | `npm run stats` | Word-count progress across all checkpoints. |
 | `npm run about` | Refresh the project index in `ABOUT-PROJECTS.md`. |
+| `npm run update` | Check or apply updates from the WIG template remote. |
 | `npm run export <slug> [-- --out <file>]` | Print every file in `projects/<slug>/final/` to a PDF. |
 | `npm run ai` | List the AI subcommands. |
 | `npm run ai:label` | Suggest a checkpoint label and Pending notes from the current diff. |
